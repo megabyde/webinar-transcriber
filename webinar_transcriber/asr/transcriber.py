@@ -36,7 +36,8 @@ if TYPE_CHECKING:
 
     from webinar_transcriber.models import InferenceWindow
 
-GPU_BACKEND_PATTERN = re.compile(r"(?i)\b(metal|mtl|cuda)\b[^|]*?(?:=|:)\s*(?:1|true)")
+# Compiled-in backends print a "CUDA : ARCHS = 860 |" section; older builds print "CUDA = 1"
+GPU_BACKEND_PATTERN = re.compile(r"(?i)\b(metal|mtl|cuda)\s*(?::|=\s*(?:1|true)\b)")
 _WHISPER_TICKS_PER_SECOND = 100.0
 
 
