@@ -563,9 +563,21 @@ class TestPromptCarryover:
 
         assert carryover == ""
 
-    def test_device_name_from_system_info_prefers_enabled_backend(self) -> None:
-        system_info = "WHISPER : MTL : EMBED_LIBRARY = 1 | CPU : NEON = 1 |"
-
-        assert device_name_from_system_info("CPU = 1 | METAL = 1") == "metal"
-        assert device_name_from_system_info(system_info) == "metal"
-        assert device_name_from_system_info("CPU = 1") == "cpu"
+    @pytest.mark.parametrize(
+        ("system_info", "expected"),
+        [
+            ("CPU = 1 | METAL = 1", "metal"),
+            ("WHISPER : MTL : EMBED_LIBRARY = 1 | CPU : NEON = 1 |", "metal"),
+            (
+                "WHISPER : COREML = 0 | OPENVINO = 0 | CUDA : ARCHS = 860 | "
+                "PEER_MAX_BATCH_SIZE = 128 | CPU : SSE3 = 1 | AVX2 = 1 | OPENMP = 1 |",
+                "cuda",
+            ),
+            ("CPU = 1 | CUDA = 0", "cpu"),
+            ("CPU = 1", "cpu"),
+        ],
+    )
+    def test_device_name_from_system_info_prefers_enabled_backend(
+        self, system_info: str, expected: str
+    ) -> None:
+        assert device_name_from_system_info(system_info) == expected
