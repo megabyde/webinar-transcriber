@@ -364,7 +364,7 @@ body.presenting { overflow: hidden; }
     topbar.classList.toggle("scrolled", scrollY > 160);
     if (!tocLinks.length) return;
     // The reading section is the last one whose top has passed under the bar
-    var reading = 0;
+    var reading = -1;
     sections.forEach(function (section, i) {
       if (section.getBoundingClientRect().top <= 120) reading = i;
     });
@@ -514,6 +514,7 @@ body.presenting { overflow: hidden; }
       return;
     }
     var key = event.key;
+    if ((key === " " || key === "Enter") && event.target.closest("button")) return;
     if (key === "ArrowRight" || key === "PageDown" || key === " " || key === "Enter" || key === "j") actions.next();
     else if (key === "ArrowLeft" || key === "PageUp" || key === "Backspace" || key === "k") actions.prev();
     else if (key === "Home") show(0, true);
