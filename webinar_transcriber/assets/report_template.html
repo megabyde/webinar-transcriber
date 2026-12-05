@@ -161,7 +161,9 @@ kbd {
   margin: 0 0 20px; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius);
   background: var(--bg-sunken); box-shadow: var(--shadow);
 }
-.frame img { display: block; width: 100%; height: auto; cursor: zoom-in; }
+.frame-zoom { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.frame-zoom:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.frame img { display: block; width: 100%; height: auto; }
 .label {
   margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
   text-transform: uppercase; color: var(--text-muted);
@@ -379,8 +381,9 @@ body.presenting { overflow: hidden; }
   var lightbox = document.getElementById("lightbox");
   var lightboxImage = lightbox.querySelector("img");
   document.addEventListener("click", function (event) {
-    var image = event.target.closest(".frame img");
-    if (!image || !lightbox.showModal) return;
+    var button = event.target.closest(".frame-zoom");
+    if (!button || !lightbox.showModal) return;
+    var image = button.querySelector("img");
     lightboxImage.src = image.src;
     lightboxImage.alt = image.alt;
     lightbox.showModal();
@@ -389,6 +392,9 @@ body.presenting { overflow: hidden; }
 
   // Presentation mode builds its slides from the report markup on first use
   var deck = document.getElementById("deck");
+  var layout = document.querySelector(".layout");
+  var present = document.getElementById("present");
+  var returnFocus;
   var stage = document.getElementById("deck-stage");
   var count = document.getElementById("deck-count");
   var fill = document.getElementById("deck-fill");
@@ -462,7 +468,9 @@ body.presenting { overflow: hidden; }
 
   function openDeck(index) {
     if (!slides) slides = buildSlides();
+    returnFocus = document.activeElement === document.body ? present : document.activeElement;
     deck.hidden = false;
+    topbar.inert = layout.inert = true;
     document.body.classList.add("presenting");
     show(index || 0);
     deck.focus({ preventScroll: true });
@@ -471,7 +479,9 @@ body.presenting { overflow: hidden; }
   function closeDeck() {
     if (document.fullscreenElement) document.exitFullscreen();
     deck.hidden = true;
+    topbar.inert = layout.inert = false;
     document.body.classList.remove("presenting");
+    returnFocus.focus({ preventScroll: true });
     var anchor = slides[current].anchor;
     history.replaceState(null, "", "#" + anchor);
     var target = document.getElementById(anchor);
@@ -493,7 +503,7 @@ body.presenting { overflow: hidden; }
     var button = event.target.closest("[data-deck]");
     if (button) actions[button.getAttribute("data-deck")]();
   });
-  document.getElementById("present").addEventListener("click", function () {
+  present.addEventListener("click", function () {
     var reading = document.querySelector(".toc a[aria-current=true]");
     var start = 0;
     if (reading) {
@@ -505,7 +515,7 @@ body.presenting { overflow: hidden; }
   });
 
   document.addEventListener("keydown", function (event) {
-    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.metaKey || event.ctrlKey || event.altKey || lightbox.open) return;
     if (deck.hidden) {
       if ((event.key === "p" || event.key === "P") && !event.target.closest("input, textarea")) {
         event.preventDefault();

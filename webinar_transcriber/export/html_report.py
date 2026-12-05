@@ -142,8 +142,9 @@ def _render_image(image_path: Path, *, alt: str) -> str:
         image.convert("RGB").save(buffer, format="WEBP", quality=IMAGE_QUALITY)
     data = b64encode(buffer.getvalue()).decode("ascii")
     return (
-        f'<figure class="frame"><img src="data:image/webp;base64,{data}" '
-        f'width="{width}" height="{height}" alt="{escape(alt)}" loading="lazy"></figure>'
+        '<figure class="frame"><button class="frame-zoom" type="button" '
+        f'aria-label="Enlarge frame: {escape(alt)}"><img src="data:image/webp;base64,{data}" '
+        f'width="{width}" height="{height}" alt="{escape(alt)}" loading="lazy"></button></figure>'
     )
 
 

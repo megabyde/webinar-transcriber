@@ -321,6 +321,10 @@ class TestHtmlReport:
         assert '<span class="speaker spk-1">S1</span> Hello there.' in html
         assert '<span class="speaker spk-2">S10</span> Hi back.' in html
         assert "<p>Plain {{title}}</p>" in html
+        assert (
+            '<button class="frame-zoom" type="button" aria-label="Enlarge frame: Opening">'
+            '<img src="data:image/webp;base64,' in html
+        )
         assert html.count('src="data:image/webp;base64,') == 1
         assert 'width="1920" height="960"' in html
 
