@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
-from typing import TYPE_CHECKING, Any, Protocol, cast
+from typing import TYPE_CHECKING, cast
 
 import av
 from av.error import FFmpegError
@@ -17,11 +17,6 @@ if TYPE_CHECKING:
     from av.audio.stream import AudioStream
     from av.container import InputContainer, OutputContainer
     from av.video.stream import VideoStream
-
-
-class _HasDuration(Protocol):
-    duration: Any
-    time_base: Any
 
 
 class MediaProcessingError(RuntimeError):
@@ -94,7 +89,7 @@ def open_output_media_container(path: Path) -> Generator[OutputContainer, None, 
         yield container
 
 
-def _stream_duration_sec(stream: _HasDuration) -> float | None:
+def _stream_duration_sec(stream: AudioStream | VideoStream) -> float | None:
     if stream.duration is None or not stream.time_base:
         return None
     return float(stream.duration * stream.time_base)
