@@ -72,7 +72,7 @@ def write_transcription_audio(
         output_stream = cast(
             "AudioStream", output_container.add_stream(output_codec, rate=NORMALIZED_SAMPLE_RATE)
         )  # av stubs type add_stream() as base Stream regardless of codec argument
-        output_stream.layout = "mono"
+        output_stream.codec_context.layout = "mono"
         resampler = av.AudioResampler(
             format=resample_format,
             layout="mono",

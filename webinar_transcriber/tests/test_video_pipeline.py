@@ -38,9 +38,9 @@ def _patch_scene_detection(
 def _write_synthetic_video(output_path: Path, frame_colors: list[int], *, fps: int = 10) -> None:
     with av.open(str(output_path), "w") as container:
         stream = container.add_stream("mpeg4", rate=fps)
-        stream.width = 64
-        stream.height = 64
-        stream.pix_fmt = "yuv420p"
+        stream.codec_context.width = 64
+        stream.codec_context.height = 64
+        stream.codec_context.pix_fmt = "yuv420p"
         stream.time_base = Fraction(1, fps)
 
         for index, color in enumerate(frame_colors):

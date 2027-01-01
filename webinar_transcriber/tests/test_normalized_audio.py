@@ -87,7 +87,7 @@ class TestNormalizedAudio:
         assert output_path.exists()
         container = av.open(str(output_path))
         try:
-            audio_stream = next(stream for stream in container.streams if stream.type == "audio")
+            audio_stream = container.streams.audio[0]
             assert "mp3" in audio_stream.codec_context.codec.name
             assert getattr(audio_stream.codec_context, "sample_rate", None) == 16_000
             assert getattr(audio_stream.codec_context, "channels", None) == 1
@@ -142,8 +142,10 @@ class TestNormalizedAudio:
         with av.open(str(path), "w") as container:
             video = container.add_stream("mpeg4", rate=1)
             audio = container.add_stream("pcm_s16le", rate=16_000)
-            audio.layout = "mono"
-            picture = av.VideoFrame(video.width, video.height, "yuv420p")
+            audio.codec_context.layout = "mono"
+            picture = av.VideoFrame(
+                video.codec_context.width, video.codec_context.height, "yuv420p"
+            )
             picture.pts = 0
             for packet in [*video.encode(picture), *video.encode(None)]:
                 container.mux(packet)
